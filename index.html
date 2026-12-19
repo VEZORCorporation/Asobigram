@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asobigram — Interactive Secret Message Encoder</title>
+    <!-- Tailwind CSS -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        vault: {
+                            950: '#050811',
+                            900: '#0a0f1d',
+                            800: '#11182c',
+                            border: 'rgba(148, 163, 184, 0.14)',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'fade-in': 'fadeIn 0.25s ease-out forwards',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': {
+                                opacity: '0',
+                                transform: 'translateY(6px)'
+                            },
+                            '100%': {
+                                opacity: '1',
+                                transform: 'translateY(0)'
+                            },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* ===== V.E.Z.O.R. RGB Lightning Copyright Badge ===== */
+        
+        .vezor-footer {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem 1rem 1.5rem;
+            width: 100%;
+        }
+        
+        .vezor-badge {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.65rem;
+            padding: 0.7rem 1.5rem;
+            border-radius: 999px;
+            background: rgba(12, 16, 28, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: default;
+        }
+        /* Animated RGB hairline border glow */
+        
+        .vezor-badge::before {
+            content: "";
+            position: absolute;
+            inset: -2px;
+            border-radius: inherit;
+            padding: 1.5px;
+            background: linear-gradient( 90deg, #ff004c, #ff9900, #00ff88, #00e1ff, #7a00ff, #ff004c);
+            background-size: 300% 100%;
+            animation: rgbFlow 4.5s linear infinite;
+            mask-composite: exclude;
+            /*error            webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);*/
+            -webkit-mask-composite: xor;
+            opacity: 0.65;
+            pointer-events: none;
+        }
+        /* Copyright symbol */
+        
+        .vezor-copy {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #00e1ff;
+            text-shadow: 0 0 8px rgba(0, 225, 255, 0.85);
+            animation: boltFlicker 3.8s infinite;
+        }
+        /* Main RGB Lightning Text */
+        
+        .vezor-brand {
+            position: relative;
+            font-family: 'Orbitron', 'Segoe UI', system-ui, sans-serif;
+            font-size: clamp(0.9rem, 2.2vw, 1.15rem);
+            font-weight: 800;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            background: linear-gradient( 90deg, #ff2a85, #ffae00, #00ffaa, #00e5ff, #9d4edd, #ff2a85);
+            background-size: 300% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: rgbFlow 3.5s linear infinite, electricPulse 2.8s ease-in-out infinite;
+        }
+        /* Blurred lightning aura behind the letters */
+        
+        .vezor-brand::after {
+            content: attr(data-text);
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: inherit;
+            background-size: 300% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: blur(8px);
+            opacity: 0.75;
+            animation: rgbFlow 3.5s linear infinite, boltFlicker 4.2s infinite;
+        }
+        /* Subtle year tag */
+        
+        .vezor-year {
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            color: rgba(255, 255, 255, 0.55);
+            padding-left: 0.6rem;
+            border-left: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        /* Hover boost */
+        
+        .vezor-badge:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6), 0 0 22px rgba(0, 229, 255, 0.3), 0 0 40px rgba(157, 78, 221, 0.2);
+        }
+        
+        .vezor-badge:hover::before {
+            opacity: 1;
+            animation-duration: 2s;
+        }
+        
+        .vezor-badge:hover .vezor-brand,
+        .vezor-badge:hover .vezor-brand::after {
+            animation-duration: 1.6s;
+        }
+        /* Animations */
+        
+        @keyframes rgbFlow {
+            0% {
+                background-position: 0% 50%;
+            }
+            100% {
+                background-position: 300% 50%;
+            }
+        }
+        
+        @keyframes electricPulse {
+            0%,
+            100% {
+                filter: drop-shadow(0 0 4px rgba(0, 229, 255, 0.35));
+            }
+            50% {
+                filter: drop-shadow(0 0 12px rgba(255, 42, 133, 0.65)) drop-shadow(0 0 18px rgba(0, 229, 255, 0.55));
+            }
+        }
+        /* Crisp subtle lightning flicker */
+        
+        @keyframes boltFlicker {
+            0%,
+            18%,
+            22%,
+            25%,
+            53%,
+            57%,
+            100% {
+                opacity: 0.85;
+            }
+            20%,
+            24%,
+            55% {
+                opacity: 0.25;
+            }
+        }
+        
+        body {
+            background-color: #050811;
+            background-image: radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.12) 0%, transparent 40%), radial-gradient(circle at 85% 20%, rgba(139, 92, 246, 0.12) 0%, transparent 42%), radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.08) 0%, transparent 40%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        /* Subtle cyberpunk grid overlay */
+        
+        .bg-grid {
+            background-size: 36px 36px;
+            background-image: linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+        }
+        /* Glassmorphism Card */
+        
+        .glass-card {
+            background: rgba(13, 19, 36, 0.72);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(148, 163, 184, 0.14);
+            box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+        
+        .glass-card:hover {
+            border-color: rgba(148, 163, 184, 0.24);
+        }
+        
+        .input-vault {
+            background: rgba(5, 8, 17, 0.75);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            transition: all 0.2s ease;
+        }
+        
+        .input-vault:focus {
+            outline: none;
+            border-color: #22d3ee;
+            box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.15);
+        }
+        
+        .input-vault-decrypt:focus {
+            outline: none;
+            border-color: #a78bfa;
+            box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.15);
+        }
+        /* Custom subtle scrollbars */
+        
+         ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+         ::-webkit-scrollbar-track {
+            background: rgba(5, 8, 17, 0.6);
+            border-radius: 9999px;
+        }
+        
+         ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.25);
+            border-radius: 9999px;
+        }
+        
+         ::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.4);
+        }
+        /* Toast notification transition */
+        
+        #toast {
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+    </style>
+</head>
+
+<body class="text-slate-100 antialiased selection:bg-cyan-500/30 selection:text-cyan-200 bg-grid flex flex-col">
+
+
+
+    <!-- Header -->
+    <header class="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-violet-500/20 border border-cyan-400/30 flex items-center justify-center shadow-lg shadow-cyan-500/10">
+                    <svg class="w-6 h-6 text-cyan-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-xl sm:text-2xl font-bold tracking-tight bg-gradient-to-r from-white via-cyan-100 to-violet-200 bg-clip-text text-transparent">
+                            Asobigram
+                        </h1>
+                        <span class="px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-400/20">
+                            v2.0
+                        </span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-400">
+                        Convert plain messages into encrypted passwords & restore them instantly.
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2.5 self-start sm:self-auto">
+                <button id="btnDemoSample" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 border border-slate-700/70 transition flex items-center gap-1.5 cursor-pointer">
+                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                    Try Demo
+                </button>
+                <button id="btnHowItWorks" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-400/25 transition flex items-center gap-1.5 cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    How it works
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile/Tablet Mode Toggle Tabs -->
+        <div class="mt-5 flex lg:hidden p-1 rounded-2xl bg-slate-900/90 border border-slate-800">
+            <button id="tabEncrypt" type="button" class="flex-1 py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                </svg>
+                Encrypt
+            </button>
+            <button id="tabDecrypt" type="button" class="flex-1 py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-400 hover:text-slate-200 border border-transparent">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/>
+                </svg>
+                Decrypt
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content: Two Clear Panels (Side-by-side on Desktop, Tabbed on Mobile) -->
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pb-10">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+
+            <!-- ENCRYPT PANEL -->
+            <section id="panelEncrypt" class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between transition-all duration-300">
+                <div>
+                    <!-- Panel Header -->
+                    <div class="flex items-center justify-between mb-5">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-xl bg-cyan-500/15 border border-cyan-400/25 flex items-center justify-center text-cyan-300">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                                </svg>
+                            </span>
+                            <div>
+                                <h2 class="text-base sm:text-lg font-semibold text-white">Encrypt (Encode)</h2>
+                                <p class="text-xs text-slate-400">Sender turns text into a random password</p>
+                            </div>
+                        </div>
+                        <span class="text-[11px] font-mono px-2.5 py-1 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-400/20">
+                            STEP 1
+                        </span>
+                    </div>
+
+                    <!-- Plain Text Input -->
+                    <div class="mb-4">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="encryptInput" class="text-xs font-medium text-slate-300">Actual Message</label>
+                            <span id="encryptCharCount" class="text-[11px] font-mono text-slate-400">0 chars</span>
+                        </div>
+                        <textarea id="encryptInput" rows="4" placeholder="Type your secret message here..." class="w-full input-vault rounded-2xl p-3.5 text-sm text-slate-100 placeholder-slate-500 resize-none font-sans leading-relaxed"></textarea>
+                    </div>
+
+                    <!-- Secret Key & Format Selector Row -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-5">
+                        <!-- Optional Secret Key -->
+                        <div>
+                            <label for="encryptKey" class="block text-xs font-medium text-slate-300 mb-1.5">
+                                Secret Key <span class="text-slate-500 font-normal">(optional)</span>
+                            </label>
+                            <div class="relative">
+                                <input id="encryptKey" type="password" placeholder="Leave blank for default" class="w-full input-vault rounded-xl pl-3.5 pr-10 py-2.5 text-sm text-slate-100 placeholder-slate-500 font-mono" />
+                                <button type="button" data-toggle-pw="encryptKey" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-cyan-300 transition p-1" aria-label="Toggle key visibility">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Cipher Style Selector -->
+                        <div>
+                            <label for="cipherFormat" class="block text-xs font-medium text-slate-300 mb-1.5">
+                                Output Format
+                            </label>
+                            <select id="cipherFormat" class="w-full input-vault rounded-xl px-3.5 py-2.5 text-sm text-slate-100 cursor-pointer appearance-none bg-slate-950">
+                                <option value="symbols">Random Symbols & Alphanumeric</option>
+                                <option value="vault">Vault Address (VAULT://...)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Primary Action Button -->
+                    <button id="btnEncrypt" type="button" class="w-full py-3 px-4 rounded-2xl font-semibold text-sm text-slate-950 bg-gradient-to-r from-cyan-400 via-sky-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 active:scale-[0.99] transition shadow-lg shadow-cyan-500/20 flex items-center justify-center gap-2 cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                        Convert to Password
+                    </button>
+
+                    <!-- Encrypt Inline Error -->
+                    <div id="encryptError" class="hidden mt-3 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2 animate-fade-in">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span id="encryptErrorText">Please enter a message to encrypt.</span>
+                    </div>
+                </div>
+
+                <!-- Encrypt Output Area -->
+                <div class="mt-6 pt-5 border-t border-slate-800/80">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-medium text-cyan-300 flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span> Encrypted Password Output
+                        </span>
+                        <span id="encryptOutputLen" class="text-[11px] font-mono text-slate-500">0 chars</span>
+                    </div>
+
+                    <div class="relative rounded-2xl bg-slate-950/90 border border-slate-800 p-3.5 min-h-[104px] flex flex-col justify-between">
+                        <p id="encryptOutput" class="font-mono text-xs sm:text-sm text-cyan-200 break-all leading-relaxed select-all whitespace-pre-wrap">
+                            <span class="text-slate-600 italic font-sans">Your randomized password or Vault Address will appear here...</span>
+                        </p>
+                    </div>
+
+                    <!-- Output Buttons -->
+                    <div class="mt-3 flex flex-wrap items-center gap-2">
+                        <button id="btnCopyEncrypted" type="button" class="flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-medium bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/25 transition flex items-center justify-center gap-1.5 cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                            </svg>
+                            <span>Copy Password</span>
+                        </button>
+                        <button id="btnSendToDecrypt" type="button" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-medium bg-violet-500/15 hover:bg-violet-500/25 text-violet-200 border border-violet-400/25 transition flex items-center justify-center gap-1.5 cursor-pointer"
+                            title="Send output straight to the Decrypt panel">
+                            <span>Test in Decrypt</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                            </svg>
+                        </button>
+                        <button id="btnClearEncrypt" type="button" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-medium bg-slate-800/80 hover:bg-slate-700/80 text-slate-300 border border-slate-700/70 transition cursor-pointer">
+                            Clear
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- DECRYPT PANEL -->
+            <section id="panelDecrypt" class="glass-card rounded-3xl p-5 sm:p-6 hidden lg:flex flex-col justify-between transition-all duration-300">
+                <div>
+                    <!-- Panel Header -->
+                    <div class="flex items-center justify-between mb-5">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-xl bg-violet-500/15 border border-violet-400/25 flex items-center justify-center text-violet-300">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/>
+                                </svg>
+                            </span>
+                            <div>
+                                <h2 class="text-base sm:text-lg font-semibold text-white">Decrypt (Decode)</h2>
+                                <p class="text-xs text-slate-400">Receiver reveals the original meaning</p>
+                            </div>
+                        </div>
+                        <span class="text-[11px] font-mono px-2.5 py-1 rounded-full bg-violet-500/10 text-violet-300 border border-violet-400/20">
+                            STEP 2
+                        </span>
+                    </div>
+
+                    <!-- Encoded Password Input -->
+                    <div class="mb-4">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="decryptInput" class="text-xs font-medium text-slate-300">Paste Password / Vault Address</label>
+                            <span id="decryptCharCount" class="text-[11px] font-mono text-slate-400">0 chars</span>
+                        </div>
+                        <textarea id="decryptInput" rows="4" placeholder="Paste the random symbol string or VAULT:// address here..." class="w-full input-vault input-vault-decrypt rounded-2xl p-3.5 text-xs sm:text-sm text-violet-200 placeholder-slate-500 resize-none font-mono leading-relaxed break-all"></textarea>
+                    </div>
+
+                    <!-- Matching Secret Key -->
+                    <div class="mb-5">
+                        <label for="decryptKey" class="block text-xs font-medium text-slate-300 mb-1.5">
+                            Secret Key <span class="text-slate-500 font-normal">(must match sender's key if one was used)</span>
+                        </label>
+                        <div class="relative">
+                            <input id="decryptKey" type="password" placeholder="Leave blank if sender used default" class="w-full input-vault input-vault-decrypt rounded-xl pl-3.5 pr-10 py-2.5 text-sm text-slate-100 placeholder-slate-500 font-mono" />
+                            <button type="button" data-toggle-pw="decryptKey" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-violet-300 transition p-1" aria-label="Toggle key visibility">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Primary Action Button -->
+                    <button id="btnDecrypt" type="button" class="w-full py-3 px-4 rounded-2xl font-semibold text-sm text-white bg-gradient-to-r from-violet-500 via-fuchsia-500 to-indigo-500 hover:from-violet-400 hover:to-indigo-400 active:scale-[0.99] transition shadow-lg shadow-violet-500/20 flex items-center justify-center gap-2 cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/>
+                        </svg>
+                        Convert to Original Meaning
+                    </button>
+
+                    <!-- Decrypt Inline Error -->
+                    <div id="decryptError" class="hidden mt-3 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-start gap-2 animate-fade-in">
+                        <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                        </svg>
+                        <span id="decryptErrorText">Invalid code or wrong secret key.</span>
+                    </div>
+                </div>
+
+                <!-- Decrypt Output Area -->
+                <div class="mt-6 pt-5 border-t border-slate-800/80">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-medium text-emerald-300 flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Decoded Original Message
+                        </span>
+                        <span id="decryptOutputLen" class="text-[11px] font-mono text-slate-500">0 chars</span>
+                    </div>
+
+                    <div class="relative rounded-2xl bg-slate-950/90 border border-slate-800 p-3.5 min-h-[104px] flex flex-col justify-between">
+                        <p id="decryptOutput" class="font-sans text-sm text-emerald-200 break-words leading-relaxed whitespace-pre-wrap">
+                            <span class="text-slate-600 italic">The revealed original message will appear here...</span>
+                        </p>
+                    </div>
+
+                    <!-- Output Buttons -->
+                    <div class="mt-3 flex flex-wrap items-center gap-2">
+                        <button id="btnCopyDecrypted" type="button" class="flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-medium bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-400/25 transition flex items-center justify-center gap-1.5 cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                            </svg>
+                            <span>Copy Message</span>
+                        </button>
+                        <button id="btnClearDecrypt" type="button" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-medium bg-slate-800/80 hover:bg-slate-700/80 text-slate-300 border border-slate-700/70 transition cursor-pointer">
+                            Clear
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Collapsible "How it works" Modal -->
+    <div id="infoModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div class="glass-card w-full max-w-lg rounded-3xl p-6 border border-slate-700/80 animate-fade-in relative">
+            <button id="btnCloseModal" type="button" class="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer" aria-label="Close modal">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-2xl bg-cyan-500/15 border border-cyan-400/25 flex items-center justify-center text-cyan-300">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-white">How Asobigram Works</h3>
+                    <p class="text-xs text-slate-400">100% client-side • Nothing leaves your browser</p>
+                </div>
+            </div>
+
+            <div class="space-y-3 text-sm text-slate-300 leading-relaxed">
+                <p>
+                    <strong class="text-cyan-300">1. Multi-Layer Encoding:</strong> When you enter a message, Asobigram adds a verification header, converts it to UTF-8 bytes (supporting emojis & all languages), applies an <span class="font-mono text-xs bg-slate-800 px-1.5 py-0.5 rounded">XOR</span>                    cipher using your Secret Key (or a built-in vault key), encodes to Base64, and maps characters into a randomized symbol alphabet.
+                </p>
+                <p>
+                    <strong class="text-violet-300">2. Two Output Formats:</strong> Choose between <span class="text-white">Random Symbols & Alphanumeric</span> for a cryptic password look, or <span class="text-white">Vault Address</span> (<span class="font-mono text-xs text-cyan-300">VAULT://...</span>)
+                    for a sleek shareable address.
+                </p>
+                <p>
+                    <strong class="text-emerald-300">3. Instant Verification:</strong> When the receiver decodes the message, Asobigram checks the verification header. If the code was modified or the wrong Secret Key was typed, it immediately alerts you
+                    instead of showing garbled text.
+                </p>
+                <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-400/25 text-amber-200 text-xs mt-2">
+                    <strong>Security Tip:</strong> If you use a custom Secret Key, share it with your recipient through a separate channel (e.g., verbally or another app) for maximum privacy.
+                </div>
+            </div>
+
+            <button id="btnGotIt" type="button" class="mt-5 w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium border border-slate-700 transition cursor-pointer">
+                Got it
+            </button>
+        </div>
+    </div>
+
+    <!-- Floating Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4">
+        <div class="px-4 py-2.5 rounded-2xl bg-slate-900/95 border border-cyan-400/40 shadow-2xl shadow-cyan-500/20 text-sm font-medium text-white flex items-center gap-2">
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+            </svg>
+            <span id="toastText">Copied to clipboard!</span>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="w-full max-w-6xl mx-auto px-4 sm:px-6 pb-6 text-center text-xs text-slate-500">
+        Asobigram runs locally in your browser. Your messages and secret keys are never uploaded to any server.
+    </footer>
+
+    <script>
+        /**
+         * Asobigram Core Logic
+         * Implements a reversible UTF-8 safe XOR + Base64 + custom symbol mapping cipher
+         * with an integrity signature so invalid strings or wrong keys are detected cleanly.
+         */
+        (() => {
+            // Default fallback key when user leaves Secret Key empty
+            const DEFAULT_KEY = 'CV_V2_DEFAULT_VAULT_KEY_#94';
+            // Integrity header embedded before XOR so decryption can verify correctness
+            const MAGIC_HEADER = 'CV2::';
+            const VAULT_PREFIX = 'VAULT://';
+
+            // Standard Base64 alphabet and its scrambled symbol-rich counterpart
+            // Length of both MUST be exactly 65 characters (64 base64 chars + '=' padding)
+            const STD_B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=';
+            const SYM_MAP = 'q9!K@x3#M$p7%Z&r2*L^w8(T)y5_B+d4=N~f6?V>h1<J:c0;G{s}A[u]E,W.H-P/R';
+
+            // Helper: DOM element getter
+            const $ = (id) => document.getElementById(id);
+
+            // UI Elements
+            const tabEncrypt = $('tabEncrypt');
+            const tabDecrypt = $('tabDecrypt');
+            const panelEncrypt = $('panelEncrypt');
+            const panelDecrypt = $('panelDecrypt');
+
+            const encryptInput = $('encryptInput');
+            const encryptKey = $('encryptKey');
+            const cipherFormat = $('cipherFormat');
+            const encryptCharCount = $('encryptCharCount');
+            const encryptOutput = $('encryptOutput');
+            const encryptOutputLen = $('encryptOutputLen');
+            const encryptError = $('encryptError');
+            const encryptErrorText = $('encryptErrorText');
+
+            const decryptInput = $('decryptInput');
+            const decryptKey = $('decryptKey');
+            const decryptCharCount = $('decryptCharCount');
+            const decryptOutput = $('decryptOutput');
+            const decryptOutputLen = $('decryptOutputLen');
+            const decryptError = $('decryptError');
+            const decryptErrorText = $('decryptErrorText');
+
+            const infoModal = $('infoModal');
+            const toast = $('toast');
+            const toastText = $('toastText');
+
+            let currentEncryptedValue = '';
+            let currentDecryptedValue = '';
+            let toastTimer = null;
+
+            /**
+             * Show a non-blocking toast notification
+             */
+            function showToast(message) {
+                toastText.textContent = message;
+                toast.classList.remove('opacity-0', 'translate-y-4');
+                toast.classList.add('opacity-100', 'translate-y-0');
+
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toast.classList.remove('opacity-100', 'translate-y-0');
+                    toast.classList.add('opacity-0', 'translate-y-4');
+                }, 2200);
+            }
+
+            /**
+             * Copy text reliably using document.execCommand('copy') fallback
+             */
+            function copyToClipboard(text, successMsg) {
+                if (!text) {
+                    showToast('Nothing to copy yet!');
+                    return;
+                }
+                const tempArea = document.createElement('textarea');
+                tempArea.value = text;
+                tempArea.style.position = 'fixed';
+                tempArea.style.left = '-9999px';
+                tempArea.style.top = '0';
+                document.body.appendChild(tempArea);
+                tempArea.focus();
+                tempArea.select();
+                try {
+                    document.execCommand('copy');
+                    showToast(successMsg);
+                } catch (err) {
+                    showToast('Could not copy automatically. Please select and copy.');
+                } finally {
+                    document.body.removeChild(tempArea);
+                }
+            }
+
+            /**
+             * Switch between Encrypt / Decrypt tabs on mobile/tablet
+             */
+            function setActiveTab(mode) {
+                if (mode === 'encrypt') {
+                    panelEncrypt.classList.remove('hidden');
+                    panelEncrypt.classList.add('flex');
+                    panelDecrypt.classList.add('hidden');
+                    panelDecrypt.classList.remove('flex');
+
+                    tabEncrypt.className = 'flex-1 py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 bg-cyan-500/20 text-cyan-300 border border-cyan-400/30';
+                    tabDecrypt.className = 'flex-1 py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-400 hover:text-slate-200 border border-transparent';
+                } else {
+                    panelDecrypt.classList.remove('hidden');
+                    panelDecrypt.classList.add('flex');
+                    panelEncrypt.classList.add('hidden');
+                    panelEncrypt.classList.remove('flex');
+
+                    tabDecrypt.className = 'flex-1 py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 bg-violet-500/20 text-violet-300 border border-violet-400/30';
+                    tabEncrypt.className = 'flex-1 py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-400 hover:text-slate-200 border border-transparent';
+                }
+            }
+
+            /**
+             * Keep desktop view showing both panels after resize
+             */
+            window.addEventListener('resize', () => {
+                if (window.innerWidth >= 1024) {
+                    panelEncrypt.classList.remove('hidden');
+                    panelEncrypt.classList.add('flex');
+                    panelDecrypt.classList.remove('hidden');
+                    panelDecrypt.classList.add('flex');
+                }
+            });
+
+            /**
+             * Convert a Uint8Array to Base64 string safely
+             */
+            function bytesToBase64(bytes) {
+                let binary = '';
+                for (let i = 0; i < bytes.length; i++) {
+                    binary += String.fromCharCode(bytes[i]);
+                }
+                return btoa(binary);
+            }
+
+            /**
+             * Convert a Base64 string back to Uint8Array safely
+             */
+            function base64ToBytes(b64) {
+                const binary = atob(b64);
+                const bytes = new Uint8Array(binary.length);
+                for (let i = 0; i < binary.length; i++) {
+                    bytes[i] = binary.charCodeAt(i);
+                }
+                return bytes;
+            }
+
+            /**
+             * XOR a Uint8Array with a key Uint8Array
+             */
+            function xorBytes(dataBytes, keyBytes) {
+                const result = new Uint8Array(dataBytes.length);
+                for (let i = 0; i < dataBytes.length; i++) {
+                    // Add positional salt so identical characters don't produce identical outputs
+                    const keyByte = keyBytes[i % keyBytes.length];
+                    const posSalt = (i * 31 + 17) & 0xff;
+                    result[i] = dataBytes[i] ^ keyByte ^ posSalt;
+                }
+                return result;
+            }
+
+            /**
+             * Map standard Base64 string to custom symbol alphabet
+             */
+            function mapToSymbols(b64) {
+                let out = '';
+                for (let i = 0; i < b64.length; i++) {
+                    const idx = STD_B64.indexOf(b64[i]);
+                    out += idx !== -1 ? SYM_MAP[idx] : b64[i];
+                }
+                return out;
+            }
+
+            /**
+             * Reverse custom symbol alphabet back to standard Base64 string
+             */
+            function mapFromSymbols(symStr) {
+                let out = '';
+                for (let i = 0; i < symStr.length; i++) {
+                    const idx = SYM_MAP.indexOf(symStr[i]);
+                    if (idx === -1) {
+                        throw new Error('Invalid character detected in cipher text.');
+                    }
+                    out += STD_B64[idx];
+                }
+                return out;
+            }
+
+            /**
+             * Encrypt plain text into password string
+             */
+            function encryptMessage(plainText, userKey, format) {
+                const encoder = new TextEncoder();
+                const payload = MAGIC_HEADER + plainText;
+                const dataBytes = encoder.encode(payload);
+                const effectiveKey = (userKey && userKey.trim().length > 0) ? userKey.trim() : DEFAULT_KEY;
+                const keyBytes = encoder.encode(effectiveKey);
+
+                const xored = xorBytes(dataBytes, keyBytes);
+                const b64 = bytesToBase64(xored);
+                const scrambled = mapToSymbols(b64);
+
+                return format === 'vault' ? VAULT_PREFIX + scrambled : scrambled;
+            }
+
+            /**
+             * Decrypt password string back into original plain text
+             */
+            function decryptMessage(cipherText, userKey) {
+                let cleaned = cipherText.trim();
+                if (cleaned.startsWith(VAULT_PREFIX)) {
+                    cleaned = cleaned.slice(VAULT_PREFIX.length);
+                }
+
+                // Remove any accidental whitespace/newlines from copy-pasting
+                cleaned = cleaned.replace(/\s+/g, '');
+                if (!cleaned) {
+                    throw new Error('Please paste an encrypted password to decrypt.');
+                }
+
+                const b64 = mapFromSymbols(cleaned);
+                const xoredBytes = base64ToBytes(b64);
+
+                const encoder = new TextEncoder();
+                const effectiveKey = (userKey && userKey.trim().length > 0) ? userKey.trim() : DEFAULT_KEY;
+                const keyBytes = encoder.encode(effectiveKey);
+
+                const decryptedBytes = xorBytes(xoredBytes, keyBytes);
+                const decoder = new TextDecoder('utf-8', {
+                    fatal: false
+                });
+                const result = decoder.decode(decryptedBytes);
+
+                if (!result.startsWith(MAGIC_HEADER)) {
+                    throw new Error('Decryption failed! Either the pasted password is invalid/corrupted, or the Secret Key does not match.');
+                }
+
+                return result.slice(MAGIC_HEADER.length);
+            }
+
+            /**
+             * Show/Hide inline errors
+             */
+            function showError(container, textEl, msg) {
+                textEl.textContent = msg;
+                container.classList.remove('hidden');
+            }
+
+            function hideError(container) {
+                container.classList.add('hidden');
+            }
+
+            // Event: Live character counters
+            encryptInput.addEventListener('input', () => {
+                encryptCharCount.textContent = `${encryptInput.value.length} chars`;
+                hideError(encryptError);
+            });
+
+            decryptInput.addEventListener('input', () => {
+                decryptCharCount.textContent = `${decryptInput.value.length} chars`;
+                hideError(decryptError);
+            });
+
+            // Event: Mobile tabs
+            tabEncrypt.addEventListener('click', () => setActiveTab('encrypt'));
+            tabDecrypt.addEventListener('click', () => setActiveTab('decrypt'));
+
+            // Event: Show/Hide Secret Key toggles
+            document.querySelectorAll('[data-toggle-pw]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const target = $(btn.getAttribute('data-toggle-pw'));
+                    target.type = target.type === 'password' ? 'text' : 'password';
+                });
+            });
+
+            // Event: Encrypt button click
+            $('btnEncrypt').addEventListener('click', () => {
+                hideError(encryptError);
+                const text = encryptInput.value;
+                if (!text.trim()) {
+                    showError(encryptError, encryptErrorText, 'Please enter a message before converting.');
+                    return;
+                }
+                try {
+                    const encoded = encryptMessage(text, encryptKey.value, cipherFormat.value);
+                    currentEncryptedValue = encoded;
+                    encryptOutput.textContent = encoded;
+                    encryptOutputLen.textContent = `${encoded.length} chars`;
+                    showToast('Message encrypted successfully!');
+                } catch (err) {
+                    showError(encryptError, encryptErrorText, err.message || 'Encryption error occurred.');
+                }
+            });
+
+            // Event: Decrypt button click
+            $('btnDecrypt').addEventListener('click', () => {
+                hideError(decryptError);
+                const cipher = decryptInput.value;
+                if (!cipher.trim()) {
+                    showError(decryptError, decryptErrorText, 'Please paste the encrypted password or Vault Address.');
+                    return;
+                }
+                try {
+                    const decoded = decryptMessage(cipher, decryptKey.value);
+                    currentDecryptedValue = decoded;
+                    decryptOutput.textContent = decoded;
+                    decryptOutputLen.textContent = `${decoded.length} chars`;
+                    showToast('Original message revealed!');
+                } catch (err) {
+                    currentDecryptedValue = '';
+                    decryptOutput.innerHTML = '<span class="text-rose-400/80 italic font-sans">Unable to reveal message. Check your input and secret key.</span>';
+                    decryptOutputLen.textContent = '0 chars';
+                    showError(decryptError, decryptErrorText, err.message);
+                }
+            });
+
+            // Event: Copy buttons
+            $('btnCopyEncrypted').addEventListener('click', () => {
+                copyToClipboard(currentEncryptedValue, 'Password copied to clipboard!');
+            });
+
+            $('btnCopyDecrypted').addEventListener('click', () => {
+                copyToClipboard(currentDecryptedValue, 'Original message copied!');
+            });
+
+            // Event: Send encrypted output directly to Decrypt panel
+            $('btnSendToDecrypt').addEventListener('click', () => {
+                if (!currentEncryptedValue) {
+                    showToast('Encrypt a message first!');
+                    return;
+                }
+                decryptInput.value = currentEncryptedValue;
+                decryptKey.value = encryptKey.value;
+                decryptCharCount.textContent = `${decryptInput.value.length} chars`;
+                hideError(decryptError);
+                if (window.innerWidth < 1024) {
+                    setActiveTab('decrypt');
+                }
+                showToast('Loaded into Decrypt panel!');
+            });
+
+            // Event: Clear buttons
+            $('btnClearEncrypt').addEventListener('click', () => {
+                encryptInput.value = '';
+                encryptKey.value = '';
+                currentEncryptedValue = '';
+                encryptCharCount.textContent = '0 chars';
+                encryptOutputLen.textContent = '0 chars';
+                encryptOutput.innerHTML = '<span class="text-slate-600 italic font-sans">Your randomized password or Vault Address will appear here...</span>';
+                hideError(encryptError);
+            });
+
+            $('btnClearDecrypt').addEventListener('click', () => {
+                decryptInput.value = '';
+                decryptKey.value = '';
+                currentDecryptedValue = '';
+                decryptCharCount.textContent = '0 chars';
+                decryptOutputLen.textContent = '0 chars';
+                decryptOutput.innerHTML = '<span class="text-slate-600 italic">The revealed original message will appear here...</span>';
+                hideError(decryptError);
+            });
+
+            // Event: Quick Demo Sample
+            $('btnDemoSample').addEventListener('click', () => {
+                const sampleMsg = 'Meet me at the coffee shop at 6:30 PM! Bring the blue notebook. 🔐';
+                encryptInput.value = sampleMsg;
+                encryptCharCount.textContent = `${sampleMsg.length} chars`;
+                cipherFormat.value = 'vault';
+                hideError(encryptError);
+                hideError(decryptError);
+
+                const encoded = encryptMessage(sampleMsg, encryptKey.value, cipherFormat.value);
+                currentEncryptedValue = encoded;
+                encryptOutput.textContent = encoded;
+                encryptOutputLen.textContent = `${encoded.length} chars`;
+
+                decryptInput.value = encoded;
+                decryptKey.value = encryptKey.value;
+                decryptCharCount.textContent = `${encoded.length} chars`;
+
+                const decoded = decryptMessage(encoded, decryptKey.value);
+                currentDecryptedValue = decoded;
+                decryptOutput.textContent = decoded;
+                decryptOutputLen.textContent = `${decoded.length} chars`;
+
+                showToast('Demo message encrypted & decrypted!');
+            });
+
+            // Event: Info Modal Open/Close
+            const openModal = () => {
+                infoModal.classList.remove('hidden');
+                infoModal.classList.add('flex');
+            };
+            const closeModal = () => {
+                infoModal.classList.add('hidden');
+                infoModal.classList.remove('flex');
+            };
+
+            $('btnHowItWorks').addEventListener('click', openModal);
+            $('btnCloseModal').addEventListener('click', closeModal);
+            $('btnGotIt').addEventListener('click', closeModal);
+            infoModal.addEventListener('click', (e) => {
+                if (e.target === infoModal) closeModal();
+            });
+        })();
+    </script>
+    <footer class="vezor-footer">
+        <p class="vezor-copyright" aria-label="Copyright V.E.Z.O.R. Corporation">
+            <span class="vezor-copy">©</span>
+            <span class="vezor-brand" data-text="V.E.Z.O.R. Corporation">V.E.Z.O.R. Corporation</span>
+            <span class="vezor-year">2027</span>
+        </p>
+    </footer>
+</body>
+
+</html>
