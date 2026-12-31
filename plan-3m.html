@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3-Month Plan — Asobigram</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="icon" type="image/png" sizes="32x32" href="./logo.png?v=2">
+    <link rel="stylesheet" href="./styles.css">
+    <script src="./tailwind-config.js"></script>
+    <script src="https://checkout.razorpay.com/v1/checkout.js" async></script>
+</head>
+
+<body class="text-slate-100 bg-grid flex flex-col">
+    <div id="appNotice" class="hidden max-w-3xl w-full mx-auto px-4 pt-4">
+        <div class="p-3 rounded-2xl bg-amber-500/15 border border-amber-400/30 text-amber-200 text-xs sm:text-sm text-center"></div>
+    </div>
+
+    <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-10">
+        <a href="./index.html" class="text-xs text-cyan-300 hover:underline">← Back to Asobigram</a>
+        <section class="glass-card rounded-3xl p-6 sm:p-8 mt-4">
+            <div class="flex items-center gap-3">
+                <img src="./logo.png" alt="Asobigram logo" class="w-10 h-10 rounded-xl object-cover border border-cyan-400/30">
+                <span class="text-xs font-mono px-2.5 py-1 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-400/20">3-MONTH PLAN</span>
+            </div>
+            <h1 class="text-2xl font-bold mt-4">Asobigram Supporter — 3 Months</h1>
+            <p class="text-sm text-slate-400 mt-2">
+                Support V.E.Z.O.R. Corporation development and keep Asobigram updated across web and Android builds. Review our
+                <a href="./terms.html" class="text-cyan-300 hover:underline">Terms</a> and
+                <a href="./refund.html" class="text-cyan-300 hover:underline">Refund Policy</a> before completing payment.
+            </p>
+            <div class="mt-6 flex items-baseline gap-2">
+                <span class="text-3xl font-bold text-cyan-300">₹299</span>
+                <span class="text-xs text-slate-400">/ 3 months </span>
+            </div>
+            <button id="pay3mBtn" type="button" class="mt-6 w-full py-3 px-4 rounded-2xl font-semibold text-sm text-slate-950 bg-gradient-to-r from-cyan-400 to-emerald-400 cursor-pointer">
+                Continue with Razorpay (Test Key)
+            </button>
+            <p id="payStatus" class="text-xs text-slate-400 mt-3"></p>
+        </section>
+    </main>
+
+    <footer class="max-w-3xl w-full mx-auto px-4 pb-8 flex flex-wrap gap-4 text-xs text-slate-400">
+        <a href="./index.html" class="hover:text-cyan-300">Home</a>
+        <a href="./privacy.html" class="hover:text-cyan-300">Privacy Policy</a>
+        <a href="./terms.html" class="hover:text-cyan-300">Terms</a>
+        <a href="./refund.html" class="hover:text-cyan-300">Refund Policy</a>
+        <a href="./contact.html" class="hover:text-cyan-300">Contact</a>
+    </footer>
+
+    <script>
+        const PLAN_3M = {
+            keyId: window.ASOBIGRAM_RZP_KEY || 'rzp_test_REPLACE_ME',
+            amountPaise: 29900,
+            currency: 'INR',
+            name: 'V.E.Z.O.R. Corporation',
+            description: 'Asobigram 3-Month Plan',
+            paymentLinkUrl: ''
+        };
+
+        const pay3mBtn = document.getElementById('pay3mBtn');
+        if (pay3mBtn) {
+            pay3mBtn.addEventListener('click', () => {
+                const status = document.getElementById('payStatus');
+                if (!navigator.onLine) {
+                    if (typeof showAppNotice === 'function') {
+                        showAppNotice('You are offline. Reconnect to start Razorpay checkout.', false);
+                    }
+                    return;
+                }
+                if (typeof window.Razorpay !== 'function') {
+                    if (PLAN_3M.paymentLinkUrl) {
+                        window.open(PLAN_3M.paymentLinkUrl, '_blank', 'noopener,noreferrer');
+                        return;
+                    }
+                    if (typeof showAppNotice === 'function') {
+                        showAppNotice('Razorpay script did not load. Check connection or test in browser.', true);
+                    }
+                    return;
+                }
+                const rzp = new window.Razorpay({
+                    key: PLAN_3M.keyId,
+                    amount: PLAN_3M.amountPaise,
+                    currency: PLAN_3M.currency,
+                    name: PLAN_3M.name,
+                    description: PLAN_3M.description,
+                    handler: (res) => {
+                        const paymentId = res.razorpay_payment_id || 'test';
+                        if (window.vezorSafeStorage && typeof window.vezorSafeStorage.set === 'function') {
+                            window.vezorSafeStorage.set('vezor_3m_payment_id', paymentId);
+                        }
+                        if (status) {
+                            status.textContent = 'Test payment ID saved: ' + paymentId;
+                        }
+                    }
+                });
+                rzp.open();
+            });
+        }
+    </script>
+</body>
+
+</html>
